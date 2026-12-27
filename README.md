@@ -34,6 +34,13 @@ mvn --batch-mode clean package
 java -jar target/ascii-art-1.0.2-SNAPSHOT.jar path/to/image.jpg
 ```
 
+You can also pass a direct HTTP or HTTPS image URL. Quote it so the shell preserves query parameters.
+The URL can omit the file extension because the image is decoded from the response body.
+
+```bash
+java -jar target/ascii-art-1.0.2-SNAPSHOT.jar "https://example.org/photo.jpg?width=640&height=480"
+```
+
 For the most readable output, use a large terminal window and reduce the terminal font size when processing larger images.
 
 ## License 🔱

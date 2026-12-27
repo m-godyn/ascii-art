@@ -1,5 +1,6 @@
 package pl.mgodyn.io;
 
+import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import pl.mgodyn.asciiart.utils.DefaultScreenSizeProvider;
@@ -11,6 +12,7 @@ import java.awt.Dimension;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.net.InetSocketAddress;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -52,6 +54,29 @@ class ImageUtilsTest {
                 () -> assertEquals(expectedHeight, actual.getHeight()),
                 () -> assertEquals(expectedRGB, actual.getRGB(0, 0))
         );
+    }
+
+    @Test
+    void shouldLoadAnImageFromAUrlWithoutAFileExtension() throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/image", exchange -> {
+            try (exchange) {
+                exchange.getResponseHeaders().set("Content-Type", "image/png");
+                exchange.sendResponseHeaders(200, 0);
+                ImageIO.write(testImage, "png", exchange.getResponseBody());
+            }
+        });
+        server.start();
+        try {
+            String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/image?id=1";
+            BufferedImage actual = ImageUtils.readImage(url, () -> new Dimension(3840, 2160));
+
+            assertEquals(testImage.getWidth(), actual.getWidth());
+            assertEquals(testImage.getHeight(), actual.getHeight());
+            assertEquals(testImage.getRGB(0, 0), actual.getRGB(0, 0));
+        } finally {
+            server.stop(0);
+        }
     }
 
     @Test
